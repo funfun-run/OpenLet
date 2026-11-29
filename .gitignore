@@ -1,0 +1,79 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------- 构建 / ROS ----------
+build/
+devel/
+install/
+log/
+.catkin_workspace
+.colcon/
+
+# ---------- 官方基线（不要 vendoring） ----------
+LeTools-Learning/
+kuavo-ros-opensource/
+baseline/
+third_party/lerobot/
+
+# ---------- 数据 / 权重 / 实验产物 ----------
+data/
+datasets/
+outputs/
+runs/
+checkpoints/
+wandb/
+.wandb/
+*.bag
+*.mcap
+*.parquet
+*.h5
+*.hdf5
+*.mp4
+*.avi
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+pytorch_model*.bin
+myenv.tar.gz
+
+# ---------- 提交物（镜像 / zip） ----------
+submissions/**/*.tar
+submissions/**/*.tar.gz
+submissions/**/*.tgz
+submissions/**/*.zip
+
+# ---------- 密钥 / 本地配置 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.yaml
+secrets.yml
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---------- 日志 ----------
+*.log

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# OpenLET 仓库规则：pre-push
+# 1) 禁止推送到 main（队长可用 OPENLET_ALLOW_MAIN_PUSH=1 放行）
+# 2) 禁止删除 main / dev/* / release/*
+# 3) 禁止对 dev/* / release/* 非快进（force）推送
+set -Eeuo pipefail
+
+zero="0000000000000000000000000000000000000000"
+failed=0
+
+reject() {
+  printf '[OpenLet][pre-push] 拒绝：%s\n' "$*" >&2
+  failed=1
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -n "${remote_ref:-}" ]] || continue
+  [[ "$remote_ref" == refs/heads/* ]] || continue
+
+  branch="${remote_ref#refs/heads/}"
+
+  # 删除分支
+  if [[ "$local_sha" == "$zero" ]]; then
+    case "$branch" in
+      main|master|dev/*|release/*)
+        reject "禁止删除受保护分支 $branch"
+        ;;
+    esac
+    continue
+  fi
+
+  case "$branch" in
+    main|master)
+      if [[ "${OPENLET_ALLOW_MAIN_PUSH:-0}" != "1" ]]; then
+        reject "main 已冻结，禁止推送。队长确认提交快照后使用 OPENLET_ALLOW_MAIN_PUSH=1 git push origin main --tags"
+      else
+        printf '[OpenLet][pre-push] 警告：正在以队长覆盖模式推送 main（%s -> %s）。\n' "$local_sha" "$remote_sha" >&2
+      fi
+      ;;
+    dev/*|release/*)
+      # 新建远端分支（remote_sha 全 0）不检查；快进检查需要本地已有远端对象
+      if [[ "$remote_sha" != "$zero" ]] && git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+        if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+          reject "$branch 禁止非快进/强制推送（远端 $remote_sha 不是本地 $local_sha 的祖先）"
+        fi
+      fi
+      ;;
+  esac
+done
+
+if (( failed > 0 )); then
+  printf '[OpenLet][pre-push] 推送已阻止。规则见 README.md《仓库规则》。\n' >&2
+  exit 1
+fi
+
+exit 0

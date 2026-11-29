@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# OpenLET 仓库规则：pre-commit
+# 1) 禁止在 main 上直接提交（首次基线提交除外）
+# 2) 拦截大文件
+# 3) 拦截密钥/证书类文件与常见密钥内容
+# 4) 拦截 deploy 配置中的个人绝对路径
+set -Eeuo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+errors=0
+err() {
+  printf '[OpenLet][pre-commit] %s\n' "$*" >&2
+  errors=$((errors + 1))
+}
+
+# ---------- 1. main 冻结 ----------
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ "$branch" == "main" || "$branch" == "master" ]]; then
+  if git rev-parse --verify --quiet HEAD >/dev/null; then
+    err "main 已冻结，禁止直接提交。请使用 dev/<name> 或 feat/<name>/<topic> 分支（初始化：bash scripts/setup_dev_env.sh <name>）。"
+  else
+    printf '[OpenLet][pre-commit] 首次基线提交，允许在 main 上创建初始 commit。\n' >&2
+  fi
+fi
+
+# ---------- 2/3/4. 检查暂存文件 ----------
+max_mb="${OPENLET_MAX_FILE_MB:-20}"
+max_bytes=$((max_mb * 1024 * 1024))
+
+while IFS= read -r -d '' path; do
+  [[ -n "$path" ]] || continue
+  lower="${path,,}"
+
+  # 大文件
+  size="$(git cat-file -s ":$path" 2>/dev/null || echo 0)"
+  if (( size > max_bytes )); then
+    err "文件过大：$path（$((size / 1024 / 1024)) MB > ${max_mb} MB）。数据集/权重/镜像请放 OSS 或 NAS。"
+  fi
+
+  # 密钥/证书类文件名
+  case "$lower" in
+    .env.example|*.env.example|*example*|*sample*) ;;
+    .env|.env.*|*.pem|*.key|*.p12|*.pfx|id_rsa|id_rsa.*|id_ed25519|id_ed25519.*|credentials.json|*_secret.*|secrets.yaml|secrets.yml)
+      err "疑似密钥/证书文件：$path。请移除并改用环境变量或本地未跟踪文件。"
+      ;;
+  esac
+
+  # 常见密钥内容（只看文本文件）
+  if git cat-file -e ":$path" 2>/dev/null; then
+    if git show ":$path" 2>/dev/null | grep -IqE -- '-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|LTAI[0-9A-Za-z]{12,}|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}'; then
+      err "文件包含疑似密钥内容：$path。"
+    fi
+  fi
+
+  # deploy 配置中的个人绝对路径
+  case "$lower" in
+    */deploy.yaml|deploy.yaml|*/deploy.yml|deploy.yml|configs/deploy/*)
+      if git show ":$path" 2>/dev/null | grep -nE '^[[:space:]]*pretrained_path[[:space:]]*:' | grep -qE '(/home/|/Users/|[A-Za-z]:\\)'; then
+        err "deploy 配置含个人绝对路径：$path。请改为相对项目根目录的路径。"
+      fi
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if (( errors > 0 )); then
+  printf '[OpenLet][pre-commit] 共 %d 项不合规，提交已阻止。\n' "$errors" >&2
+  printf '[OpenLet][pre-commit] 规则见 README.md《仓库规则》；确需例外请联系队长。\n' >&2
+  exit 1
+fi
+
+exit 0

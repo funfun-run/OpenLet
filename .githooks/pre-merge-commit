@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# OpenLET 仓库规则：pre-merge-commit
+# main 冻结：禁止在本地把任何分支合并进 main；main 只能通过平台 PR 更新。
+set -Eeuo pipefail
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ "$branch" == "main" || "$branch" == "master" ]]; then
+  if [[ "${OPENLET_ALLOW_MAIN_MERGE:-0}" != "1" ]]; then
+    printf '[OpenLet][pre-merge-commit] 拒绝：main 已冻结，禁止本地合并到 main。\n' >&2
+    printf '[OpenLet][pre-merge-commit] 请通过 release/* -> main 的 PR 由平台合并。\n' >&2
+    exit 1
+  fi
+fi
+
+exit 0
