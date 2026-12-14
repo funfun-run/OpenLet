@@ -1,0 +1,23 @@
+env:
+  inference_env: sim
+  platform_type: 5w
+  which_arm: right
+  eef_type: sg100
+  sg100_dof_needed: 11
+  is_binary: false
+  is_binary_sg100_action: false
+  5w_wholebody: false
+  5w_base_move: false
+  image_size: [640, 480]
+  camera_encoding: jpeg
+  head_init: [0.0, 0.349066]
+  ros_rate: 10
+  direct_to_wbc: false
+inference:
+  policy_type: act
+  pretrained_path: outputs/train/dual_act_80k_n20/pretrained_model
+  eval_episodes: 100
+  max_episode_steps: 700
+  device: cuda
+  seed: 42
+  async_inference: false

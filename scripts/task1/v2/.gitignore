@@ -1,0 +1,7 @@
+/work/
+/*.tar
+/*.tar.gz
+/*.zip
+/*.zip.rebuild
+/zip.sha256
+/image_identity.json

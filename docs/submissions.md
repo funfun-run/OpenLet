@@ -8,6 +8,7 @@
 | 日期 | 任务 | 提交人 | Git tag | 镜像 SHA256 | 本地分 | 官方分 | 结果 | 失败原因 / 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `YYYY-MM-DD` | task1 | `TBD` | `submission/2026w-task1-v1` | `TBD` | `TBD` | `TBD` | 成功 / 失败 | |
+| 2026-12-15（归档日） | task1 · 5W | pqeos | 无团队 tag | `57147181b5a86e1929244fead4ed3c473907ab1d8dac09514d63dabb4b9d9e55` | — | **81.99** | 100/100 有效 | [双摄 ACT v2](../submissions/task1/v2/README.md) |
 
 ## 字段说明
 

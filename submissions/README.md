@@ -9,3 +9,5 @@
 - 模型权重、数据集、日志
 
 官方提交台账见 [../docs/submissions.md](../docs/submissions.md)。
+
+- [Task 1 · 5W 双摄 ACT v2（81.99 分）](task1/v2/README.md)
