@@ -546,6 +546,8 @@ git diff --cached
 - [环境与版本锁定](docs/environment.md)
 - [外部模型/数据登记](docs/external-resources.md)
 - [提交台账](docs/submissions.md)
+- [头部相机角度对齐排坑指南](docs/guides/head-camera-alignment.md)
+- [手臂与末端手部偏移排坑指南](docs/guides/arm-and-hand-offset.md)
 
 ---
 
