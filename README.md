@@ -548,6 +548,7 @@ git diff --cached
 - [提交台账](docs/submissions.md)
 - [头部相机角度对齐排坑指南](docs/guides/head-camera-alignment.md)
 - [手臂与末端手部偏移排坑指南](docs/guides/arm-and-hand-offset.md)
+- [4Pro 与 5W Task3 实验复盘](docs/guides/task3-training-and-runtime-lessons.md)
 
 ---
 
