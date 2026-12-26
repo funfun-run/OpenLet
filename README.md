@@ -561,3 +561,7 @@ git diff --cached
 | 日期 | 版本 | 变更 |
 | --- | --- | --- |
 | 2026-11-29 | v1.0 | 初始规则：main 冻结、成员独立分支、端到端模型约束、提交台账 |
+
+## License / 许可证
+
+Project-owned original material: [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). See [license scope](LICENSE-SCOPE.md) for exclusions, third-party terms, and prior grants.
